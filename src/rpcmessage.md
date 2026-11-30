@@ -25,7 +25,7 @@ RPC messages have these meta-data attributes defined.
 | 18                | SeqNo                | Int                | Reserved, it will be used in next API version for multi-part messages   <https://github.com/silicon-heaven/libshv/wiki/multipart-messages>
 | 19                | Source               | String             | Used for signals to store method name this signal is associated with.
 | 20                | Repeat               | Bool               | Used for signals to informat that signal was emited as a repeat of some older ones (that might not might not have been sent).
-| 21                | DeviceTimeDelta      | UInt               | A 16-bit unsigned integer with wrap-around representing the device time in milliseconds, used to compute signal time deltas even without knowing a precise absolute time.
+| 21                | TimeStamp            | UInt               | Used for signals to add optional reduced; **only low 21 bits are used**; timestamp in milliseconds. It is the sender's time when an event trigerring this signal occurred.
 
 
 Second part of RPC message is `IMap` with following possible keys. RPC message
@@ -109,7 +109,7 @@ Keys (only one can be used in the single message):
 
 | Key name  | Required   | Note
 | --------- | ---------- | -----
-| `Param`  | no         | Any valid [RPC Value](rpcvalue.md)
+| `Param`  | no          | Any valid [RPC Value](rpcvalue.md)
 | `Abort`   | yes        | [Bool](./rpcvalue.md) where `true` forces abort and `false` only immediate Reponse (thus it can be `Delay`).
 
 **Examples**
@@ -160,7 +160,7 @@ Error codes:
 | -----: | -------                       | ----------
 | 1      |                               | Reserved for backward compatibility
 | 2      | `MethodNotFound`              | The method does not exist or is not available or not accessible with given access level.
-| 3      | `InvalidParam`               | Invalid method parameter.
+| 3      | `InvalidParam`                | Invalid method parameter.
 | 4      |                               | Reserved for backward compatibility
 | 5      |                               | Reserved for backward compatibility
 | 6      | `ImplementationReserved1`     | Won't ever be used in the communication and is reserved for implementations usage (such as signaling method timeout)
@@ -188,7 +188,8 @@ Exception when unknown method is called
 ## Signal
 
 Spontaneous message sent without prior request and thus without `RequestId`.
-It is used mainly notify clients that some technological value had changed without need to poll.
+It is used mainly to notify clients that some value has changed without need to
+poll.
 
 Attributes:
 
@@ -201,6 +202,7 @@ Attributes:
 | `AccessLevel` | no       | copied                                 | Used to decide signal propagation on brokers, if not specified *Read* is assumed |
 | `UserId`      | no       | copied                                 |                                                                                  |
 | `Repeat`      | no       | copied                                 | If not specified `false` is assumed                                              |
+| `TimeStamp`   | no       | copied                                 |                                                                                  |
 
 Keys:
 
