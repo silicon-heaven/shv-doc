@@ -125,7 +125,7 @@ The predefined access levels are the following:
 Levels are sorted from the lowest to the highest and are understood to include
 all lover level rights.
 
-### User ID
+## User ID
 
 Sometimes, devices may want to keep track of which user triggered specific
 methods, for example, when an error state is cleared. While the brokers handling
@@ -142,7 +142,32 @@ in the request.
 If a device requires this field for logging or auditing
 purposes, it can signal this by responding with the `UserIDRequired` error.
 
-### Unreliability of the message exchange
+## Signal Timestamping
+
+Signals are used to inform about some event as soon as possible. Sometimes it is
+desirable to plot such events relative to the time. The issue is that message
+propagation time across the SHV network is not known and can vary. Thus using
+receive time in plot can cause event clustering. To overcome that signals can
+carry optional field with timestamp.
+
+SHV doesn't have any standard way to synchronize clock between peers, and thus
+such timestamps will have a constant drift compared to the receiver time (unless
+they are running on the same machine). This applies not only to sender and
+receiver but mainly for multiple senders. This means that timestamp can't be
+automatically taken as exact time and that every SHV path must be considered
+separate as it might be sent by different machine with a different drift.
+
+Due to the reasons stated in the previous paragraph it is also wasteful to
+actually send the complete timestamp. Thus it is defined to send only 21 least
+significant bits of it with milliseconds precision. This means that timestamp
+will actually wrap around approximately every 35 minutes.
+
+Combined, this requires signal receiver to use receive time for the first signal
+per unique SHV path. But additional signals can have correct time offset by
+using timestamp and assigned time of the previous signal from the same SHV path.
+That is if at least one signal is sent in 35 minutes interval.
+
+## Unreliability of the message exchange
 
 The [RPC transport layer](./rpctransportlayer.md) as defined doesn't not require
 reliable message delivery. Thus it must be expected that any message can be lost
